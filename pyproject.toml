@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expense-compliance-concierge"
+version = "0.1.0"
+description = "A multi-agent ADK Expense Compliance Concierge for a fictional company (training project)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "google-adk>=1.20",
+  "google-genai>=1.30",
+  "pydantic>=2.7",
+  "opentelemetry-api>=1.27",
+  "opentelemetry-sdk>=1.27",
+  "sqlalchemy>=2.0",
+]
+
+[project.optional-dependencies]
+gcp = [
+  "google-cloud-secret-manager>=2.20",
+  "google-cloud-dlp>=3.20",
+  "opentelemetry-exporter-gcp-trace>=1.7",
+]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["expense_concierge*"]
+
+[tool.setuptools.package-data]
+expense_concierge = ["data/*.json"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests", "evals"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

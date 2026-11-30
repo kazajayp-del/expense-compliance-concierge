@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Secret scan (no hard-coded keys)
+        run: |
+          ! grep -rnE "AIza[0-9A-Za-z_-]{30,}|-----BEGIN (RSA|EC|PRIVATE) KEY-----" --include="*.py" --include="*.tf" --include="*.yml" --include="*.json" . \
+            || (echo "Possible hard-coded secret found" && exit 1)
+      - name: Unit tests
+        run: pytest tests -q
+      - name: Golden-dataset regression evals (deterministic layer)
+        run: pytest evals -q
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: terraform fmt / validate
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate
+
+  # End-to-end behavioural evals run only when credentials are present
+  # (e.g. on main, via Workload Identity Federation). They gate deployment.
+  e2e-evals-and-deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [test, terraform]
+    runs-on: ubuntu-latest
+    environment: sandbox
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+      - run: pip install -e ".[dev]"
+      - name: E2E evals (go/no-go gate)
+        env:
+          RUN_E2E_EVALS: "1"
+          GOOGLE_CLOUD_PROJECT: ${{ secrets.GCP_PROJECT_ID }}
+          SECRET_MANAGER_PROJECT: ${{ secrets.GCP_PROJECT_ID }}
+        run: pytest evals -q
+      - name: Deploy to Agent Engine
+        env:
+          GOOGLE_CLOUD_PROJECT: ${{ secrets.GCP_PROJECT_ID }}
+        run: ./deploy/deploy_agent_engine.sh

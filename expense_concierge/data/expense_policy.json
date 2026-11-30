@@ -1,0 +1,16 @@
+{
+  "_comment": "Synthetic travel & expense policy for the fictional company 'Northwind Analytics'. All numbers are invented for a training exercise.",
+  "effective_date": "2026-01-01",
+  "rules": [
+    {"category": "meals", "country_code": "US", "daily_limit": 75.0, "currency": "USD", "receipt_required_above": 25.0, "requires_manager_approval_above": 150.0, "notes": "Per-diem style. Alcohol is not reimbursable unless part of client entertainment."},
+    {"category": "meals", "country_code": "GB", "daily_limit": 60.0, "currency": "GBP", "receipt_required_above": 20.0, "requires_manager_approval_above": 120.0, "notes": "Per-diem style. Alcohol is not reimbursable unless part of client entertainment."},
+    {"category": "meals", "country_code": "JP", "daily_limit": 9000.0, "currency": "JPY", "receipt_required_above": 3000.0, "requires_manager_approval_above": 20000.0, "notes": "Per-diem style."},
+    {"category": "lodging", "country_code": "US", "daily_limit": 275.0, "currency": "USD", "receipt_required_above": 0.0, "requires_manager_approval_above": 400.0, "notes": "Book through the approved travel portal. Resort fees are reimbursable; minibar is not."},
+    {"category": "lodging", "country_code": "GB", "daily_limit": 220.0, "currency": "GBP", "receipt_required_above": 0.0, "requires_manager_approval_above": 350.0, "notes": "Book through the approved travel portal."},
+    {"category": "airfare", "country_code": "US", "daily_limit": 1500.0, "currency": "USD", "receipt_required_above": 0.0, "requires_manager_approval_above": 1500.0, "notes": "Economy class for flights under 6 hours; premium economy allowed above 6 hours."},
+    {"category": "ground_transport", "country_code": "US", "daily_limit": 120.0, "currency": "USD", "receipt_required_above": 25.0, "requires_manager_approval_above": 250.0, "notes": "Rideshare and taxis allowed. Personal car mileage reimbursed at the standard rate."},
+    {"category": "client_entertainment", "country_code": "US", "daily_limit": 150.0, "currency": "USD", "receipt_required_above": 0.0, "requires_manager_approval_above": 300.0, "notes": "Per attendee. Itemised receipt and attendee list always required."},
+    {"category": "software", "country_code": "US", "daily_limit": 50.0, "currency": "USD", "receipt_required_above": 0.0, "requires_manager_approval_above": 50.0, "notes": "Must be on the approved software list; otherwise raise a policy exception."},
+    {"category": "other", "country_code": "US", "daily_limit": 50.0, "currency": "USD", "receipt_required_above": 25.0, "requires_manager_approval_above": 100.0, "notes": "Catch-all. Explain the business purpose clearly."}
+  ]
+}
